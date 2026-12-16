@@ -1107,3 +1107,123 @@ button:disabled,
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Editorial refresh: clearer hierarchy and richer interactions */
+:root {
+  --green: #15574f;
+  --deep: #103d38;
+  --mint: #e1eee7;
+  --sage: #9fbea9;
+  --cream: #f5f7f1;
+  --ink: #173c36;
+  --muted: #657a73;
+  --line: #dfe9e2;
+}
+.hero {
+  background: radial-gradient(ellipse at 85% 20%, #e3eee5 0, transparent 38%), linear-gradient(115deg, #f7f8f3 0%, #f1f6ef 100%);
+  padding: 88px 0 92px;
+}
+.hero-grid { gap: 78px; }
+.hero h1 { font-size: clamp(58px, 7vw, 88px); letter-spacing: -5px; }
+.hero-copy > p { font-size: 17px; max-width: 430px; }
+.hero-visual { padding: 0 0 34px 34px; }
+.hero-visual > img {
+  height: 540px;
+  border-radius: 48% 48% 8px 8px;
+  box-shadow: 0 24px 65px rgb(16 61 56 / 13%);
+}
+.hero-shape { border-color: #8eae9b; right: -18px; top: -18px; }
+.floating-note { border-radius: 12px; padding: 18px 22px; }
+.button { border-radius: 7px; padding: 16px 24px; box-shadow: 0 7px 18px rgb(21 87 79 / 12%); }
+.button:hover { box-shadow: 0 12px 24px rgb(21 87 79 / 20%); }
+.trust-strip { background: #fff; }
+.trust-grid { padding: 28px 0; }
+.section { padding: 112px 0; }
+.section-heading h2 { font-size: clamp(34px, 4.2vw, 48px); }
+.service-filters {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: -12px 0 30px;
+}
+.filter-chip {
+  border: 1px solid #d8e5dc;
+  border-radius: 999px;
+  background: #fff;
+  color: #526c62;
+  padding: 10px 18px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s, transform .2s;
+}
+.filter-chip:hover { transform: translateY(-2px); border-color: #8eae9b; }
+.filter-chip.active { background: var(--deep); border-color: var(--deep); color: #fff; }
+.service-card {
+  border-radius: 12px;
+  padding: 32px 30px 28px;
+  min-height: 270px;
+}
+.service-icon { border-radius: 14px; width: 52px; height: 52px; }
+.service-card h3 { font-size: 18px; }
+.service-card p { font-size: 13px; }
+.card-link { font-size: 12px; }
+.soft-section { background: linear-gradient(120deg, #f5f7f1, #edf4ee); }
+.image-frame > img, .about-photo img { border-radius: 10px; }
+.team-card { border-radius: 12px; }
+.team-card img { height: 300px; }
+.team-card > div { padding: 5px 24px 23px; }
+.testimonial-section { padding: 90px 0; background: radial-gradient(ellipse at 50% 0%, #235e54, #103d38 65%); }
+.testimonial-inner blockquote { min-height: 110px; }
+.testimonial-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 22px;
+  color: #c4d8cb;
+  font-size: 11px;
+}
+.testimonial-controls button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #72978a;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  font-size: 18px;
+  transition: background .2s, transform .2s;
+}
+.testimonial-controls button:hover { background: #ffffff20; transform: scale(1.06); }
+.cta-section { background: linear-gradient(110deg, #7fa58f, #9bbba5); }
+.page-hero { background: radial-gradient(ellipse at 90% 10%, #e4eee5, transparent 40%), #f5f7f1; }
+.contact-form { border: 1px solid #e1eae3; border-radius: 12px; box-shadow: 0 16px 45px rgb(16 61 56 / 6%); }
+.values-grid article { border-radius: 12px; }
+.approach-item { padding: 12px 0 24px; }
+.site-header { backdrop-filter: blur(14px); background: rgb(255 255 255 / 94%); }
+@media (max-width: 900px) {
+  .hero { padding: 68px 0 75px; }
+  .hero-grid { gap: 40px; }
+  .hero-visual > img { height: 440px; }
+  .section { padding: 82px 0; }
+}
+@media (max-width: 700px) {
+  .hero { padding: 52px 0; }
+  .hero h1 { font-size: 58px; letter-spacing: -3px; }
+  .hero-visual > img { height: 370px; }
+  .section { padding: 72px 0; }
+  .service-filters { justify-content: flex-start; }
+  .team-card img { height: 230px; }
+  .testimonial-inner blockquote { min-height: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy { animation: rise-in .65s ease both; }
+  .hero-visual { animation: rise-in .8s .08s ease both; }
+  @keyframes rise-in {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
