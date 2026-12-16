@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Routes, Route, NavLink, Link, useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -19,12 +19,12 @@ const photos = {
 };
 
 const services = [
-  { icon: faBone, title: 'Orthopedic Rehab', text: 'Personalized recovery plans for joint pain, injuries, and post-surgical rehabilitation.' },
-  { icon: faPersonWalking, title: 'Sports Physiotherapy', text: 'Get back to the activities you love with targeted movement and strength training.' },
-  { icon: faBrain, title: 'Neuro Rehabilitation', text: 'Supportive therapy focused on balance, coordination, mobility, and independence.' },
-  { icon: faHeartPulse, title: 'Pain Management', text: 'Evidence-informed techniques to ease discomfort and improve everyday movement.' },
-  { icon: faDumbbell, title: 'Strength & Mobility', text: 'Build functional strength, flexibility, and confidence through guided exercise.' },
-  { icon: faHandHoldingMedical, title: 'Post-operative Care', text: 'A structured path to restore movement and function after surgery.' }
+  { icon: faBone, category: 'Recovery', title: 'Orthopedic Rehab', text: 'Personalized recovery plans for joint pain, injuries, and post-surgical rehabilitation.' },
+  { icon: faPersonWalking, category: 'Performance', title: 'Sports Physiotherapy', text: 'Get back to the activities you love with targeted movement and strength training.' },
+  { icon: faBrain, category: 'Recovery', title: 'Neuro Rehabilitation', text: 'Supportive therapy focused on balance, coordination, mobility, and independence.' },
+  { icon: faHeartPulse, category: 'Pain relief', title: 'Pain Management', text: 'Evidence-informed techniques to ease discomfort and improve everyday movement.' },
+  { icon: faDumbbell, category: 'Performance', title: 'Strength & Mobility', text: 'Build functional strength, flexibility, and confidence through guided exercise.' },
+  { icon: faHandHoldingMedical, category: 'Recovery', title: 'Post-operative Care', text: 'A structured path to restore movement and function after surgery.' }
 ];
 
 const team = [
@@ -71,13 +71,22 @@ function CTA() {
 }
 
 function Home() {
+  const [activeService, setActiveService] = useState('All');
+  const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const serviceFilters = ['All', 'Pain relief', 'Recovery', 'Performance'];
+  const testimonials = [
+    { quote: 'The team made me feel heard, supported, and confident throughout my recovery. Every small step felt like a big win.', name: 'A happy patient', detail: 'Patient experience · Sample testimonial' },
+    { quote: 'I finally understood my recovery plan and felt encouraged to keep moving at my own pace.', name: 'A returning patient', detail: 'Patient experience · Sample testimonial' },
+    { quote: 'The guidance was clear, thoughtful, and focused on helping me return to the activities I enjoy.', name: 'An active patient', detail: 'Patient experience · Sample testimonial' }
+  ];
+  const visibleServices = activeService === 'All' ? services : services.filter(service => service.category === activeService);
   return <>
     <section className="hero"><div className="container hero-grid"><div className="hero-copy"><span className="eyebrow"><span className="eyebrow-dot"/> CARE THAT MOVES WITH YOU</span><h1>Move better.<br/><em>Live</em> stronger.</h1><p>Personalized physiotherapy and rehabilitation to help you get back to what matters most.</p><div className="hero-actions"><Link to="/contact" className="button">Start your recovery <FontAwesomeIcon icon={faArrowRight}/></Link><Link to="/about" className="text-link">Discover our approach <FontAwesomeIcon icon={faArrowUpRightFromSquare}/></Link></div><div className="hero-proof"><div className="avatar-stack"><img src={photos.therapist} alt="Care team"/><img src={photos.therapist2} alt="Care team"/><img src={photos.therapist3} alt="Care team"/></div><div><div className="stars">★★★★★</div><span>Thoughtful care. Real progress.</span></div></div></div><div className="hero-visual"><img src={photos.hero} alt="Physiotherapist guiding a patient through rehabilitation"/><div className="floating-note"><span className="note-icon"><FontAwesomeIcon icon={faShieldHeart}/></span><div><strong>Care made personal</strong><small>Your goals, our focus.</small></div></div><div className="hero-shape"/></div></div></section>
     <section className="trust-strip"><div className="container trust-grid"><div><strong>01</strong><span>Personalized plans</span></div><div><strong>02</strong><span>Experienced care team</span></div><div><strong>03</strong><span>Progress you can feel</span></div><div><strong>04</strong><span>Support at every step</span></div></div></section>
-    <section className="section" id="services"><div className="container"><SectionHeading eyebrow="HOW WE CAN HELP" title="Care designed around your recovery" text="From your first assessment to your strongest comeback, we're beside you at every step." center/><div className="service-grid">{services.map((s,i)=><article className="service-card" key={s.title}><span className="service-icon"><FontAwesomeIcon icon={s.icon}/></span><span className="service-number">0{i+1}</span><h3>{s.title}</h3><p>{s.text}</p><Link to="/contact" className="card-link">Explore treatment <FontAwesomeIcon icon={faArrowRight}/></Link></article>)}</div></div></section>
+    <section className="section" id="services"><div className="container"><SectionHeading eyebrow="HOW WE CAN HELP" title="Care designed around your recovery" text="From your first assessment to your strongest comeback, we're beside you at every step." center/><div className="service-filters" role="group" aria-label="Filter services">{serviceFilters.map(filter => <button key={filter} type="button" className={activeService === filter ? "filter-chip active" : "filter-chip"} aria-pressed={activeService === filter} onClick={() => setActiveService(filter)}>{filter}</button>)}</div><div className="service-grid">{visibleServices.map((s,i)=><article className="service-card" key={s.title}><span className="service-icon"><FontAwesomeIcon icon={s.icon}/></span><span className="service-number">0{i+1}</span><h3>{s.title}</h3><p>{s.text}</p><Link to="/contact" className="card-link">Explore treatment <FontAwesomeIcon icon={faArrowRight}/></Link></article>)}</div></div></section>
     <section className="section soft-section"><div className="container split-layout"><div className="image-frame"><img src={photos.clinic} alt="Bright and welcoming rehabilitation clinic"/><div className="image-caption"><strong>A space to feel better</strong><span>Comfortable, calm, and focused on you.</span></div></div><div className="split-copy"><SectionHeading eyebrow="THE VITALMOVE DIFFERENCE" title="Your recovery is more than a treatment plan." text="It's a partnership. We take time to understand your goals, explain every step, and build a plan that works for your everyday life."/><ul className="check-list"><li><FontAwesomeIcon icon={faCheck}/> One-to-one attention and guidance</li><li><FontAwesomeIcon icon={faCheck}/> Clear goals and progress tracking</li><li><FontAwesomeIcon icon={faCheck}/> Practical exercises you can continue at home</li></ul><Link to="/about" className="button button-outline">Get to know us <FontAwesomeIcon icon={faArrowRight}/></Link></div></div></section>
     <section className="section"><div className="container"><SectionHeading eyebrow="MEET YOUR CARE TEAM" title="People who put your progress first" text="A collaborative team committed to helping you move with greater ease and confidence." center/><div className="team-grid">{team.map(t=><article className="team-card" key={t.name}><img src={t.image} alt={t.name}/><div><h3>{t.name}</h3><span>{t.role}</span><p>{t.detail}</p></div></article>)}</div></div></section>
-    <section className="testimonial-section"><div className="container testimonial-inner"><FontAwesomeIcon icon={faQuoteLeft} className="quote-icon"/><span className="eyebrow light">KIND WORDS</span><blockquote>“The team made me feel heard, supported, and confident throughout my recovery. Every small step felt like a big win.”</blockquote><div className="testimonial-person"><strong>A happy patient</strong><span>Patient experience · Sample testimonial</span></div><div className="testimonial-stars">★★★★★</div></div></section>
+    <section className="testimonial-section"><div className="container testimonial-inner"><FontAwesomeIcon icon={faQuoteLeft} className="quote-icon"/><span className="eyebrow light">KIND WORDS</span><blockquote key={activeTestimonial}>“{testimonials[activeTestimonial].quote}”</blockquote><div className="testimonial-person"><strong>{testimonials[activeTestimonial].name}</strong><span>{testimonials[activeTestimonial].detail}</span></div><div className="testimonial-controls"><button type="button" aria-label="Previous testimonial" onClick={() => setActiveTestimonial((activeTestimonial + testimonials.length - 1) % testimonials.length)}>←</button><span>{activeTestimonial + 1} / {testimonials.length}</span><button type="button" aria-label="Next testimonial" onClick={() => setActiveTestimonial((activeTestimonial + 1) % testimonials.length)}>→</button></div><div className="testimonial-stars">★★★★★</div></div></section>
     <CTA/>
   </>;
 }
