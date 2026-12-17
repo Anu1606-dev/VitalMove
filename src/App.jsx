@@ -103,25 +103,89 @@ function About() {
 }
 
 function Contact() {
-  const [form,setForm] = useState({name:'',email:'',phone:'',message:''});
-  const [status,setStatus] = useState('');
-  const [errors,setErrors] = useState({});
-  const update = e => setForm({...form,[e.target.name]:e.target.value});
-  const submit = e => {
+  const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [website, setWebsite] = useState('');
+  const update = e => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+    setStatus('');
+  };
+
+  const submit = async e => {
     e.preventDefault();
+
     const next = {};
     if (!form.name.trim()) next.name = 'Please enter your name.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) next.email = 'Enter a valid email address.';
-    if (!/^[+\d][\d\s()-]{7,}$/.test(form.phone.trim())) next.phone = 'Enter a valid phone number.';
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(form.email.trim())) next.email = 'Enter a valid email address.';
+    if (!/^[+\\d][\\d\\s()-]{7,}$/.test(form.phone.trim())) next.phone = 'Enter a valid phone number.';
     if (form.message.trim().length < 10) next.message = 'Please add a little more detail (at least 10 characters).';
     setErrors(next);
-    if (Object.keys(next).length === 0) setStatus('Thank you! Your enquiry has been validated. This demo form does not send data to a clinic.');
+
+    if (Object.keys(next).length > 0) return;
+
+    const formId = import.meta.env.VITE_FORMSPREE_FORM_ID;
+    if (!formId) {
+      setStatus('The enquiry form is not configured yet. Please try again later.');
+      return;
+    }
+
+    // Ignore automated submissions caught by the hidden honeypot field.
+    if (website.trim()) return;
+
+    setIsSubmitting(true);
+    setStatus('');
+
+    try {
+      const response = await fetch(`https://formspree.io/f/${formId}`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          message: form.message.trim(),
+          _subject: 'New VitalMove appointment enquiry'
+        })
+      });
+
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message = result.errors?.map(error => error.message).filter(Boolean).join(' ') ||
+          'We could not send your enquiry. Please try again in a moment.';
+        throw new Error(message);
+      }
+
+      setStatus('Thank you! Your enquiry has been submitted successfully.');
+      setForm({ name: '', email: '', phone: '', message: '' });
+      setErrors({});
+    } catch (error) {
+      setStatus(error.message || 'Something went wrong. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
-  
+
   return <>
     <section className="page-hero contact-hero"><div className="container"><span className="eyebrow">LET'S TALK ABOUT YOUR GOALS</span><h1>We're here to<br/><em>help you move.</em></h1><p>Have a question or want to discuss your next step? Send us a note.</p><div className="breadcrumbs"><Link to="/">Home</Link><FontAwesomeIcon icon={faChevronRight}/> Contact</div></div></section>
     <section className="section"><div className="container contact-layout"><div className="contact-info"><SectionHeading eyebrow="GET IN TOUCH" title="We'd love to hear from you" text="Reach out to ask a question or make an appointment enquiry. Our sample contact details are shown below."/><div className="contact-detail"><span><FontAwesomeIcon icon={faLocationDot}/></span><div><strong>Visit our center</strong><p>24 Wellness Avenue, Kolkata, West Bengal</p></div></div><div className="contact-detail"><span><FontAwesomeIcon icon={faPhone}/></span><div><strong>Give us a call</strong><p>+91 98765 43210</p></div></div><div className="contact-detail"><span><FontAwesomeIcon icon={faEnvelope}/></span><div><strong>Write to us</strong><p>hello@vitalmove.example</p></div></div><div className="contact-detail"><span><FontAwesomeIcon icon={faClock}/></span><div><strong>Opening hours</strong><p>Mon – Sat · 8:00 AM – 7:00 PM</p></div></div><p className="disclaimer">Demo contact information — replace with verified clinic details before publishing.</p></div>
-      <form className="contact-form" onSubmit={submit} noValidate><span className="eyebrow">APPOINTMENT ENQUIRY</span><h2>Tell us how we can help.</h2><div className="form-row"><label>Full name<input name="name" value={form.name} onChange={update} placeholder="Your name" aria-invalid={!!errors.name}/>{errors.name && <small className="error">{errors.name}</small>}</label><label>Email address<input name="email" type="email" value={form.email} onChange={update} placeholder="you@example.com" aria-invalid={!!errors.email}/>{errors.email && <small className="error">{errors.email}</small>}</label></div><label>Phone number<input name="phone" value={form.phone} onChange={update} placeholder="+91 98765 43210" aria-invalid={!!errors.phone}/>{errors.phone && <small className="error">{errors.phone}</small>}</label><label>How can we help?<textarea name="message" rows="5" value={form.message} onChange={update} placeholder="Tell us a little about what you're looking for..." aria-invalid={!!errors.message}/>{errors.message && <small className="error">{errors.message}</small>}</label><button className="button" type="submit">Submit enquiry <FontAwesomeIcon icon={faArrowRight}/></button>{status && <p className="success-message" role="status">{status}</p>}<p className="form-note">This is a frontend demo. No personal information is transmitted or stored.</p></form></div></section>
+      <form className="contact-form" onSubmit={submit} noValidate>
+        <span className="eyebrow">APPOINTMENT ENQUIRY</span><h2>Tell us how we can help.</h2>
+        <div className="form-row">
+          <label>Full name<input name="name" value={form.name} onChange={update} placeholder="Your name" autoComplete="name" aria-invalid={!!errors.name} required/>{errors.name && <small className="error">{errors.name}</small>}</label>
+          <label>Email address<input name="email" type="email" value={form.email} onChange={update} placeholder="you@example.com" autoComplete="email" aria-invalid={!!errors.email} required/>{errors.email && <small className="error">{errors.email}</small>}</label>
+        </div>
+        <label>Phone number<input name="phone" type="tel" value={form.phone} onChange={update} placeholder="+91 98765 43210" autoComplete="tel" aria-invalid={!!errors.phone} required/>{errors.phone && <small className="error">{errors.phone}</small>}</label>
+        <label>How can we help?<textarea name="message" rows="5" value={form.message} onChange={update} placeholder="Tell us a little about what you're looking for..." aria-invalid={!!errors.message} required/>{errors.message && <small className="error">{errors.message}</small>}</label>
+        <div className="form-honeypot" aria-hidden="true"><label>Leave this field empty<input name="website" value={website} onChange={e => setWebsite(e.target.value)} tabIndex="-1" autoComplete="off"/></label></div>
+        <button className="button" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Sending...' : 'Submit enquiry'} <FontAwesomeIcon icon={faArrowRight}/></button>
+        {status && <p className={status.startsWith('Thank you') ? 'success-message' : 'error'} role="status" aria-live="polite">{status}</p>}
+        <p className="form-note">Your details are used only to respond to this enquiry. Please do not include sensitive medical information.</p>
+      </form></div></section>
     <section className="map-placeholder"><div className="container map-content"><span className="map-pin"><FontAwesomeIcon icon={faLocationDot}/></span><div><h3>Find your way to better movement</h3><p>24 Wellness Avenue, Kolkata · Sample address</p></div><a href="https://maps.google.com/?q=Kolkata" target="_blank" rel="noreferrer" className="text-link">Open map <FontAwesomeIcon icon={faArrowUpRightFromSquare}/></a></div></section>
     <CTA/>
   </>;
