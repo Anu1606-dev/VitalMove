@@ -118,8 +118,9 @@ function Contact() {
 
     const next = {};
     if (!form.name.trim()) next.name = 'Please enter your name.';
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(form.email.trim())) next.email = 'Enter a valid email address.';
-    if (!/^[+\\d][\\d\\s()-]{7,}$/.test(form.phone.trim())) next.phone = 'Enter a valid phone number.';
+    if (!/^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(form.email.trim())) next.email = 'Enter a valid email address.';
+    const phoneDigits = form.phone.replace(/[^0-9]/g, '');
+    if (!/^[+0-9() -]+$/.test(form.phone.trim()) || phoneDigits.length < 10 || phoneDigits.length > 15) next.phone = 'Enter a valid phone number (10–15 digits).';
     if (form.message.trim().length < 10) next.message = 'Please add a little more detail (at least 10 characters).';
     setErrors(next);
 
