@@ -1,4 +1,4 @@
-# Physio Website
+# VitalMove
 
 A responsive physiotherapy and rehabilitation center website built with React, Vite, JavaScript, and CSS.
 
